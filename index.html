@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NutriPulse - Modern Calorie and Macro Nutrient Tracker with local storage persistence and interactive analytics.">
+    <title>NutriPulse | Calorie & Macro Tracker</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app-container" class="app-layout">
+        <!-- Sidebar / Navigation Header -->
+        <header id="main-header" class="site-header">
+            <div class="brand-section">
+                <div class="brand-logo">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>NutriPulse</h1>
+                    <span class="brand-subtitle">Smart Calorie Tracker</span>
+                </div>
+            </div>
+
+            <!-- Date Selector Control -->
+            <div class="date-navigator" id="date-navigator-container">
+                <button id="btn-prev-day" class="icon-btn" title="Previous Day" aria-label="Previous Day">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+                <div class="date-display">
+                    <input type="date" id="date-picker" class="date-input" aria-label="Select Date">
+                    <span id="date-label-formatted" class="date-text">Today</span>
+                </div>
+                <button id="btn-next-day" class="icon-btn" title="Next Day" aria-label="Next Day">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+                <button id="btn-today-shortcut" class="today-badge" title="Go to Today">Today</button>
+            </div>
+
+            <div class="header-actions">
+                <button id="btn-open-presets" class="btn btn-secondary">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    <span>Food Library</span>
+                </button>
+                <button id="btn-open-settings" class="btn btn-icon-only" title="Settings & Goals" aria-label="Settings & Goals">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Dashboard View -->
+        <main id="main-content" class="dashboard-grid">
+            
+            <!-- Left Column: Metrics & Summary -->
+            <section class="dashboard-summary-column" aria-label="Calorie & Macro Summary">
+                
+                <!-- Main Calorie Progress Card -->
+                <article class="glass-card main-calorie-card" id="calorie-overview-card">
+                    <h2 class="card-title">Daily Calorie Target</h2>
+                    
+                    <div class="calorie-ring-container">
+                        <svg class="calorie-svg" viewBox="0 0 180 180">
+                            <!-- Background Track -->
+                            <circle class="ring-bg" cx="90" cy="90" r="72" stroke-width="12" />
+                            <!-- Animated Progress Track -->
+                            <circle id="calorie-progress-ring" class="ring-progress" cx="90" cy="90" r="72" stroke-width="12" stroke-dasharray="452.39" stroke-dashoffset="452.39" transform="rotate(-90 90 90)" />
+                        </svg>
+                        
+                        <div class="calorie-ring-content">
+                            <span id="calorie-consumed-val" class="main-stat-number">0</span>
+                            <span class="main-stat-unit">kcal consumed</span>
+                            <div class="calorie-budget-badge">
+                                <span id="calorie-remaining-val">2,000</span> kcal left
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="calorie-breakdown-row">
+                        <div class="breakdown-item">
+                            <span class="breakdown-label">Goal</span>
+                            <span id="target-calorie-val" class="breakdown-value">2,000</span>
+                        </div>
+                        <div class="breakdown-divider"></div>
+                        <div class="breakdown-item">
+                            <span class="breakdown-label">Food</span>
+                            <span id="consumed-calorie-val" class="breakdown-value text-cyan">0</span>
+                        </div>
+                        <div class="breakdown-divider"></div>
+                        <div class="breakdown-item">
+                            <span class="breakdown-label">Net Remaining</span>
+                            <span id="remaining-calorie-stat" class="breakdown-value text-emerald">2,000</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Macro Breakdown Card -->
+                <article class="glass-card macro-card" id="macro-overview-card">
+                    <h2 class="card-title">Macronutrient Targets</h2>
+                    <div class="macro-bars-list">
+                        
+                        <!-- Protein Bar -->
+                        <div class="macro-bar-item">
+                            <div class="macro-info">
+                                <div class="macro-badge macro-protein-badge">
+                                    <span class="dot dot-protein"></span>
+                                    <span class="macro-name">Protein</span>
+                                </div>
+                                <span class="macro-amount"><strong id="protein-consumed">0</strong> / <span id="protein-target">150</span>g</span>
+                            </div>
+                            <div class="progress-track">
+                                <div id="protein-progress-bar" class="progress-fill fill-protein" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Carbs Bar -->
+                        <div class="macro-bar-item">
+                            <div class="macro-info">
+                                <div class="macro-badge macro-carbs-badge">
+                                    <span class="dot dot-carbs"></span>
+                                    <span class="macro-name">Carbohydrates</span>
+                                </div>
+                                <span class="macro-amount"><strong id="carbs-consumed">0</strong> / <span id="carbs-target">200</span>g</span>
+                            </div>
+                            <div class="progress-track">
+                                <div id="carbs-progress-bar" class="progress-fill fill-carbs" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Fat Bar -->
+                        <div class="macro-bar-item">
+                            <div class="macro-info">
+                                <div class="macro-badge macro-fat-badge">
+                                    <span class="dot dot-fat"></span>
+                                    <span class="macro-name">Fats</span>
+                                </div>
+                                <span class="macro-amount"><strong id="fat-consumed">0</strong> / <span id="fat-target">65</span>g</span>
+                            </div>
+                            <div class="progress-track">
+                                <div id="fat-progress-bar" class="progress-fill fill-fat" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </article>
+
+                <!-- Water Tracker Widget -->
+                <article class="glass-card water-card" id="water-tracker-card">
+                    <div class="card-header-flex">
+                        <div class="water-header-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                            <h2 class="card-title">Hydration Tracker</h2>
+                        </div>
+                        <span id="water-val" class="water-status-text">0 / 2000 ml</span>
+                    </div>
+
+                    <div class="water-progress-wrapper">
+                        <div class="water-glass">
+                            <div id="water-fill-level" class="water-fill" style="height: 0%;"></div>
+                        </div>
+                        <div class="water-controls">
+                            <button id="btn-add-water-250" class="btn btn-water">+250 ml</button>
+                            <button id="btn-add-water-500" class="btn btn-water">+500 ml</button>
+                            <button id="btn-reset-water" class="btn btn-ghost-sm" title="Reset Water">Reset</button>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Right Column: Meal Logging Sections -->
+            <section class="dashboard-meals-column" aria-label="Daily Meal Logs">
+                
+                <div class="meals-header-bar">
+                    <h2>Meals & Snacks</h2>
+                    <button id="btn-open-add-food" class="btn btn-primary">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        <span>Add Food Entry</span>
+                    </button>
+                </div>
+
+                <!-- Meal Categories Container -->
+                <div class="meal-categories-list">
+                    
+                    <!-- Breakfast Section -->
+                    <article class="glass-card meal-category-card" data-meal-type="Breakfast">
+                        <div class="meal-card-header">
+                            <div class="meal-title-group">
+                                <span class="meal-icon">🍳</span>
+                                <div>
+                                    <h3>Breakfast</h3>
+                                    <span id="breakfast-total-cal" class="meal-cal-count">0 kcal</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-ghost-sm btn-quick-add-meal" data-meal-type="Breakfast">
+                                + Add
+                            </button>
+                        </div>
+                        <div id="breakfast-items-list" class="food-items-container">
+                            <div class="empty-meal-state">No items logged for Breakfast</div>
+                        </div>
+                    </article>
+
+                    <!-- Lunch Section -->
+                    <article class="glass-card meal-category-card" data-meal-type="Lunch">
+                        <div class="meal-card-header">
+                            <div class="meal-title-group">
+                                <span class="meal-icon">🥗</span>
+                                <div>
+                                    <h3>Lunch</h3>
+                                    <span id="lunch-total-cal" class="meal-cal-count">0 kcal</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-ghost-sm btn-quick-add-meal" data-meal-type="Lunch">
+                                + Add
+                            </button>
+                        </div>
+                        <div id="lunch-items-list" class="food-items-container">
+                            <div class="empty-meal-state">No items logged for Lunch</div>
+                        </div>
+                    </article>
+
+                    <!-- Dinner Section -->
+                    <article class="glass-card meal-category-card" data-meal-type="Dinner">
+                        <div class="meal-card-header">
+                            <div class="meal-title-group">
+                                <span class="meal-icon">🥩</span>
+                                <div>
+                                    <h3>Dinner</h3>
+                                    <span id="dinner-total-cal" class="meal-cal-count">0 kcal</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-ghost-sm btn-quick-add-meal" data-meal-type="Dinner">
+                                + Add
+                            </button>
+                        </div>
+                        <div id="dinner-items-list" class="food-items-container">
+                            <div class="empty-meal-state">No items logged for Dinner</div>
+                        </div>
+                    </article>
+
+                    <!-- Snacks Section -->
+                    <article class="glass-card meal-category-card" data-meal-type="Snack">
+                        <div class="meal-card-header">
+                            <div class="meal-title-group">
+                                <span class="meal-icon">🍎</span>
+                                <div>
+                                    <h3>Snacks</h3>
+                                    <span id="snack-total-cal" class="meal-cal-count">0 kcal</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-ghost-sm btn-quick-add-meal" data-meal-type="Snack">
+                                + Add
+                            </button>
+                        </div>
+                        <div id="snack-items-list" class="food-items-container">
+                            <div class="empty-meal-state">No items logged for Snacks</div>
+                        </div>
+                    </article>
+
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL 1: Add / Edit Custom Food Entry -->
+    <div id="modal-add-food" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-content glass-card" role="dialog" aria-labelledby="modal-add-title">
+            <div class="modal-header">
+                <h2 id="modal-add-title">Add Food Entry</h2>
+                <button class="modal-close-btn" id="btn-close-add-modal" aria-label="Close modal">&times;</button>
+            </div>
+            <form id="form-add-food" class="modal-body">
+                <input type="hidden" id="food-entry-id" value="">
+                
+                <div class="form-group">
+                    <label for="input-food-name">Food / Dish Name <span class="required">*</span></label>
+                    <input type="text" id="input-food-name" class="form-control" placeholder="e.g., Oatmeal with Honey" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="select-meal-type">Meal Category</label>
+                        <select id="select-meal-type" class="form-control">
+                            <option value="Breakfast">Breakfast</option>
+                            <option value="Lunch">Lunch</option>
+                            <option value="Dinner">Dinner</option>
+                            <option value="Snack">Snack</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="input-calories">Calories (kcal) <span class="required">*</span></label>
+                        <input type="number" id="input-calories" class="form-control" placeholder="350" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label for="input-protein">Protein (g)</label>
+                        <input type="number" id="input-protein" class="form-control" placeholder="15" min="0" step="0.1" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-carbs">Carbs (g)</label>
+                        <input type="number" id="input-carbs" class="form-control" placeholder="45" min="0" step="0.1" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-fat">Fat (g)</label>
+                        <input type="number" id="input-fat" class="form-control" placeholder="8" min="0" step="0.1" value="0">
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-add-food">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btn-submit-food">Save Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Preset Food Library -->
+    <div id="modal-presets" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-content glass-card modal-large" role="dialog" aria-labelledby="modal-presets-title">
+            <div class="modal-header">
+                <h2 id="modal-presets-title">Quick Food Library</h2>
+                <button class="modal-close-btn" id="btn-close-presets-modal" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="search-bar-wrapper">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" id="preset-search-input" class="form-control search-input" placeholder="Search healthy preset foods...">
+                </div>
+                <div id="presets-grid-container" class="presets-grid">
+                    <!-- Dynamic Preset Food Cards Rendered Here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Goals & Settings -->
+    <div id="modal-settings" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-content glass-card" role="dialog" aria-labelledby="modal-settings-title">
+            <div class="modal-header">
+                <h2 id="modal-settings-title">Settings & Daily Goals</h2>
+                <button class="modal-close-btn" id="btn-close-settings-modal" aria-label="Close modal">&times;</button>
+            </div>
+            <form id="form-settings" class="modal-body">
+                <div class="form-group">
+                    <label for="input-target-calories">Daily Calorie Target (kcal)</label>
+                    <input type="number" id="input-target-calories" class="form-control" min="500" max="10000" step="50" required>
+                </div>
+
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label for="input-target-protein">Protein Goal (g)</label>
+                        <input type="number" id="input-target-protein" class="form-control" min="0" step="5" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="input-target-carbs">Carbs Goal (g)</label>
+                        <input type="number" id="input-target-carbs" class="form-control" min="0" step="5" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="input-target-fat">Fat Goal (g)</label>
+                        <input type="number" id="input-target-fat" class="form-control" min="0" step="5" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-target-water">Water Goal (ml)</label>
+                    <input type="number" id="input-target-water" class="form-control" min="500" step="250" required>
+                </div>
+
+                <hr class="settings-divider">
+
+                <div class="settings-danger-zone">
+                    <h3>Data Management</h3>
+                    <div class="data-btn-row">
+                        <button type="button" id="btn-export-data" class="btn btn-secondary-sm">Export Data (JSON)</button>
+                        <label for="file-import-data" class="btn btn-secondary-sm label-file-btn">Import Data</label>
+                        <input type="file" id="file-import-data" accept=".json" style="display: none;">
+                        <button type="button" id="btn-clear-all" class="btn btn-danger-sm">Clear All Logs</button>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-settings">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
